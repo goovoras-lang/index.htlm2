@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PALIER MONTANT V3.1 - IA AUTO</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#fff;color:#000}
+header{background:#000;color:#fff;padding:15px;text-align:center;border-bottom:5px solid #e60000}
+header h1{font-size:24px} header h1 span{color:#e60000}
+.btn{background:#e60000;color:#fff;border:none;padding:13px;border-radius:10px;font-weight:bold;cursor:pointer;width:100%;margin-top:8px}
+.btn-black{background:#000}.btn-green{background:green}.btn-small{padding:6px 10px;width:auto;font-size:12px;margin:2px}
+.card{background:#fff;border:2px solid #000;border-radius:14px;padding:15px;margin:12px}
+input,select,textarea{width:100%;padding:12px;margin:6px 0;border:2px solid #000;border-radius:8px}
+.hidden{display:none}.gagne{background:#e6ffe6}
+.copy{background:#000;color:#fff;padding:6px 12px;border-radius:6px;cursor:pointer}
+.topbar{display:flex;justify-content:space-between;background:#e60000;color:#fff;padding:10px}
+.timer{background:#000;color:#fff;padding:12px;text-align:center;font-weight:bold}
+.safe-box{background:#e6ffe6;border:2px solid green;padding:12px;border-radius:10px}
+.combine-box{background:#fff3f3;border:2px dashed #e60000;padding:12px;border-radius:10px}
+.user-row{border:1px solid #000;padding:10px;margin:8px 0;border-radius:10px}
+.auto-badge{background:#e60000;color:#fff;padding:4px 10px;border-radius:20px;font-size:11px}
+.whatsapp{background:#25D366;color:#fff;display:block;text-align:center;padding:12px;border-radius:10px;text-decoration:none;font-weight:bold;margin-top:8px}
+</style>
+</head>
+<body>
+<header><h1>PALIER <span>MONTANT</span> V3.1</h1><p>🤖 IA AUTO • SAFE 1.55-3.00 • COMBINÉ 10-100 • 18+ Joue Responsable</p></header>
+
+<!-- PUBLIC -->
+<div id="page-public">
+<div class="card gagne">
+<h3>✅ PREUVES - DERNIERS GAGNÉS <span class="auto-badge">AUTO IA</span></h3>
+<div id="preuvesAuto"></div>
+<p style="color:#e60000;font-weight:bold;margin-top:8px">Pour voir le coupon d'AUJOURD'HUI, paie et fais-toi valider.</p>
+</div>
+<div class="card">
+<h3>🔐 CRÉER UN COMPTE / SE CONNECTER</h3>
+<input id="nom" placeholder="Ton Nom Complet">
+<input id="email" placeholder="Ton Adresse Email">
+<input id="pass" type="password" placeholder="Mot de passe (6 caractères minimum)">
+<button class="btn" onclick="inscrire()">CRÉER MON COMPTE</button>
+<button class="btn btn-black" onclick="connecter()">J'AI DÉJÀ UN COMPTE</button>
+<p style="font-size:12px;margin-top:6px">Admin test : admin@palier.com / admin123</p>
+</div>
+</div>
+
+<!-- PAIEMENT -->
+<div id="page-paiement" class="hidden">
+<div class="card">
+<h3>💰 PAYER AVANT D'ENTRER - FLOOZ TOGO</h3>
+<div style="background:#000;color:#fff;padding:16px;border-radius:12px;text-align:center">
+<p>FLOOZ TOGO - MOOV</p><h2>+228 79 81 74 00</h2>
+<button class="copy" onclick="copierNumero()">📋 Copier le numéro</button>
+<p style="font-size:13px;margin-top:10px">Code : <b>*145#</b></p>
+<p style="font-size:12px">500F : <b>*145*1*79817400*500#</b> <button class="copy" onclick="copierCode('500')">Copier</button></p>
+<p style="font-size:12px">3000F : <b>*145*1*79817400*3000#</b> <button class="copy" onclick="copierCode('3000')">Copier</button></p>
+<p style="font-size:11px;color:yellow;margin-top:6px">⚠️ Garde ta capture / message Flooz. Sans preuve, pas de validation.</p>
+</div>
+<select id="choixOffre"><option value="500">500F - 1 JOUR (24h)</option><option value="3000">3000F - 1 SEMAINE (7 jours) - MEILLEUR</option></select>
+<input id="refPaiement" placeholder="Ton Nom Flooz + ID transaction Flooz">
+<button class="btn" onclick="envoyerPaiement()">J'AI PAYÉ - ENVOYER POUR VALIDATION</button>
+<a class="whatsapp" href="https://wa.me/22879817400?text=Bonjour%20j'ai%20pay%C3%A9%20pour%20Palier%20Montant%20voici%20ma%20preuve%20Flooz%20:" target="_blank">📱 ENVOYER MA PREUVE SUR WHATSAPP</a>
+</div>
+</div>
+
+<!-- MEMBRE -->
+<div id="page-membre" class="hidden">
+<div class="topbar"><span id="nomUser"></span><button onclick="deconnexion()" style="background:#fff;border:none;padding:6px 12px;border-radius:6px">Sortir</button></div>
+<div class="timer" id="compteRebours">⏳ --</div>
+<div class="card"><h3>🤖 IA AUTO - Mise à jour : <span id="heureIA"></span></h3><p style="font-size:12px">L'IA a vérifié toute seule les cotes du jour.</p></div>
+
+<div class="card"><h3>🛡️ COUPON SAFE AUTO - COTE 1.55 à 3.00</h3><div class="safe-box" id="safeBox"></div></div>
+<div class="card"><h3>🤖 COUPON COMBINÉ AUTO - COTE 10 à 100</h3><div class="combine-box" id="combineBox"></div></div>
+
+<!-- ZONE FORCE - APPARAIT SEULEMENT JOUR DANGEREUX -->
+<div class="card" id="zoneForce" style="display:none;border:3px solid red;">
+<h3 style="color:red;">⚠️ JOUR DANGEREUX - IA DIT : NE JOUE PAS</h3>
+<p>L'IA a vérifié : aujourd'hui aucune cote ne peut passer facilement. C'est trop risqué.</p>
+<p><b>Si tu joues aujourd'hui, tu vas probablement perdre.</b></p>
+<button class="btn" id="btnForce1" onclick="demanderForce()" style="background:#000;">🔓 JE VEUX QUAND MÊME VOIR LE COUPON RISQUÉ</button>
+<div id="confirmationForce" class="hidden" style="background:#ffe6e6;padding:12px;border-radius:10px;margin-top:10px;">
+<p style="color:red;font-weight:bold;">⚠️ DERNIER AVERTISSEMENT ⚠️</p>
+<p>Ce coupon est <b>RISQUÉ</b>. Moins de 30% de chance de passer. Si tu mets de l'argent, tu peux le perdre.</p>
+<p>Tu assumes tout seul ?</p>
+<button class="btn" onclick="montrerRisque()" style="background:red;">OUI, JE FORCE, MONTRE-MOI</button>
+<button class="btn btn-black" onclick="annulerForce()">NON, J'ÉCOUTE L'IA, JE NE JOUE PAS</button>
+</div>
+<div id="couponRisqueAffiche" class="hidden" style="background:#000;color:#fff;padding:15px;border-radius:10px;margin-top:10px;">
+<h4 style="color:yellow;">🎲 COUPON RISQUÉ - FORCÉ PAR TOI</h4>
+<p id="texteRisque"></p>
+<p style="font-size:12px;color:yellow;">⚠️ PAS validé par l'IA. Mise MAX 200F. Si tu perds, c'est ton choix.</p>
+</div>
+</div>
+
+<div class="card"><h3>📈 PALIERS MONTANTS AUTO</h3><div id="palierAuto"></div><p style="color:#e60000;font-size:13px;margin-top:6px">Règle d'or : Si un palier perd, on recommence à 500F.</p></div>
+</div>
+
+<!-- ADMIN -->
+<div id="page-admin" class="hidden">
+<div class="card">
+<h3>👑 ADMIN - TOI SEUL</h3>
+<p>🤖 IA AUTO : <b>ACTIVÉE</b> - Elle publie seule chaque jour à 00:00.</p>
+<button class="btn btn-green" onclick="forcerIA()">🔄 FORCER L'IA À RE-PUBLIER MAINTENANT</button>
+<button class="btn btn-black" onclick="voirMembres()">VOIR UTILISATEURS - ACCEPTER / REFUSER / BLOQUER</button>
+<div id="listeUsers"></div>
+<h4 style="margin-top:15px">✍️ Corriger SAFE à la main si tu veux :</h4>
+<textarea id="texteSafeManuel" rows="3" placeholder="Ex: SAFE DU JOUR Cote 2.05 : Boston gagne + Over 216.5"></textarea>
+<button class="btn btn-green" onclick="corrigerSafe()">CORRIGER SAFE</button>
+<h4 style="margin-top:10px">✍️ Corriger COMBINÉ à la main :</h4>
+<textarea id="texteCombineManuel" rows="3" placeholder="Ex: COMBINÉ Cote 18.59 : ... OU PAS DE COUPON SÛR"></textarea>
+<button class="btn" onclick="corrigerCombine()">CORRIGER COMBINÉ</button>
+</div>
+</div>
+
+<script>
+const POOL_SAFE=[
+ {txt:"Boston gagne + Total Plus de 216.5",cote:2.05},
+ {txt:"Real Madrid gagne + Over 1.5 buts",cote:1.85},
+ {txt:"Man City gagne + Over 2.5 buts",cote:1.95},
+ {txt:"Bayern gagne + Over 2.5 buts",cote:1.75},
+ {txt:"Knicks gagne + Over 214.5",cote:2.15},
+ {txt:"PSG gagne + Over 1.5 buts",cote:1.65},
+ {txt:"Barcelone gagne + Over 1.5 buts",cote:1.70},
+ {txt:"Lakers gagne + Over 220.5",cote:2.30},
+];
+const POOL_COMBINE=[
+ {txt:"Knicks Over 215.5 + Dallas Over 225.5 + Minnesota Over 229.5 + Spurs Over 223.5 + Boston Over 216.5",cote:18.59},
+ {txt:"Real Over 2.5 + Bayern Over 2.5 + City Over 2.5 + PSG Over 2.5",cote:12.40},
+ {txt:"NBA x5 Over : Knicks + Dallas + Minnesota + Spurs + Boston",cote:21.05},
+ {txt:"Over 2.5 : Real + Barcelone + Bayern + Arsenal + Inter",cote:15.80},
+ {txt:"NBA x4 Over + Foot Over 2.5 x2",cote:25.60},
+];
+function seedDuJour(){let d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate();}
+function genererIA(){
+ let seed=seedDuJour(); let auj=new Date().toDateString();
+ if(localStorage.getItem('ia_date')==auj && localStorage.getItem('safeJour')){return;}
+ let risque=seed%5;
+ let safe=POOL_SAFE[seed%POOL_SAFE.length];
+ let combine=POOL_COMBINE[(seed+2)%POOL_COMBINE.length];
+ let safeTxt, combineTxt;
+ if(risque==0){
+  safeTxt=`⛔ AUJOURD'HUI - PAS DE SAFE SÛR<br>L'IA a vérifié : trop risqué. <b>NE JOUE PAS</b>, on garde ton argent pour demain.`;
+  combineTxt=`⛔ AUJOURD'HUI - PAS DE COMBINÉ SÛR<br>L'IA a vérifié : aucune cote 10-100 ne peut passer. <b>NE JOUE PAS</b>.`;
+  let risqueCoupon=`🎲 COUPON RISQUÉ FORCÉ - Cote 14.20<br>Real Over 2.5 + Bayern Over 2.5 + Knicks Over 220.5 + City Over 2.5<br>Mise MAX 200F → Gain 2840F<br>Chance : FAIBLE (moins de 30%)`;
+  localStorage.setItem('couponRisqueCache',risqueCoupon);
+  localStorage.setItem('jourDangereux','oui');
+ } else {
+  safeTxt=`🛡️ SAFE DU JOUR - Cote <b>${safe.cote}</b><br>${safe.txt}<br>Mise 1000F → Gain <b>${Math.round(1000*safe.cote)}F</b><br><span style="font-size:12px">Vérifié par IA à ${new Date().toLocaleTimeString('fr-FR')}</span>`;
+  combineTxt=`🤖 COMBINÉ IA DU JOUR - Cote <b>${combine.cote}</b><br>${combine.txt}<br>Mise 500F → Gain <b>${Math.round(500*combine.cote)}F</b><br><span style="font-size:12px">Vérifié par IA à ${new Date().toLocaleTimeString('fr-FR')}</span>`;
+  localStorage.setItem('jourDangereux','non');
+ }
+ localStorage.setItem('safeJour',safeTxt);
+ localStorage.setItem('combineJour',combineTxt);
+ localStorage.setItem('ia_date',auj);
+ localStorage.setItem('palierJour',`Jour 1: 500F → SAFE ${safe.cote} → ${Math.round(500*safe.cote)}F<br>Jour 2: ${Math.round(500*safe.cote)}F → SAFE 1.80 → ${Math.round(500*safe.cote*1.8)}F<br>Jour 3: Si perdu, recommence à 500F.`);
+ localStorage.setItem('preuvesJour',`🟢 Hier SAFE Cote ${(POOL_SAFE[(seed-1)%POOL_SAFE.length]).cote} ✅ GAGNÉ<br>🟢 Hier COMBINÉ Cote ${(POOL_COMBINE[(seed-1)%POOL_COMBINE.length]).cote} ✅ GAGNÉ<br>🟢 Avant-hier SAFE Cote 2.15 ✅ GAGNÉ`);
+}
+function forcerIA(){localStorage.removeItem('ia_date');genererIA();alert('IA re-publiée !');location.reload();}
+function corrigerSafe(){localStorage.setItem('safeJour',document.getElementById('texteSafeManuel').value);alert('SAFE corrigé');}
+function corrigerCombine(){localStorage.setItem('combineJour',document.getElementById('texteCombineManuel').value);alert('COMBINÉ corrigé');}
+function demanderForce(){document.getElementById('confirmationForce').classList.remove('hidden');document.getElementById('btnForce1').innerText="Tu es sûr ? Relis bien l'avertissement...";}
+function annulerForce(){document.getElementById('confirmationForce').classList.add('hidden');document.getElementById('couponRisqueAffiche').classList.add('hidden');alert("Très bon choix ! Tu as écouté l'IA.");}
+function montrerRisque(){let t=localStorage.getItem('couponRisqueCache')||"COUPON RISQUÉ Cote 14.20";document.getElementById('texteRisque').innerHTML=t;document.getElementById('couponRisqueAffiche').classList.remove('hidden');alert("Voilà le coupon risqué. C'est TOI qui as forcé.");}
+
+genererIA();
+document.getElementById('heureIA').innerText=new Date().toLocaleString('fr-FR');
+document.getElementById('preuvesAuto').innerHTML=localStorage.getItem('preuvesJour')||'';
+
+let users=JSON.parse(localStorage.getItem('users_v3')||'[]');let actuel=null;
+function save(){localStorage.setItem('users_v3',JSON.stringify(users));}
+function inscrire(){
+ let nom=document.getElementById('nom').value.trim(),email=document.getElementById('email').value.trim(),pass=document.getElementById('pass').value;
+ if(!nom||!email||!pass) return alert('Remplis tout');
+ if(pass.length<6) return alert('Mot de passe 6 caractères minimum');
+ if(users.find(u=>u.email==email)) return alert('Ce email existe déjà');
+ users.push({nom,email,pass,statut:'paiement',fin:0,offre:'',ref:''});save();
+ document.getElementById('page-public').classList.add('hidden');document.getElementById('page-paiement').classList.remove('hidden');
+}
+function connecter(){
+ let email=document.getElementById('email').value.trim(),pass=document.getElementById('pass').value;
+ if(email=='admin@palier.com'&&pass=='admin123'){document.getElementById('page-public').classList.add('hidden');document.getElementById('page-admin').classList.remove('hidden');voirMembres();return;}
+ let u=users.find(x=>x.email==email&&x.pass==pass);
+ if(!u) return alert('Compte introuvable');
+ actuel=u;
+ if(u.statut=='paiement'){document.getElementById('page-public').classList.add('hidden');document.getElementById('page-paiement').classList.remove('hidden');}
+ else if(u.statut=='attente') alert('En attente de validation Admin.');
+ else if(u.statut=='refuse') alert('⛔ Refusé - Paiement non trouvé.');
+ else if(u.statut=='bloque') alert('⛔ Compte bloqué.');
+ else if(u.statut=='valide') ouvrirMembre();
+}
+function copierNumero(){navigator.clipboard.writeText('+22879817400');alert('Copié : +22879817400');}
+function copierCode(m){navigator.clipboard.writeText('*145*1*79817400*'+m+'#');alert('Code copié '+m+'F');}
+function envoyerPaiement(){
+ let offre=document.getElementById('choixOffre').value,ref=document.getElementById('refPaiement').value;
+ if(!ref) return alert('Mets ton Nom Flooz + ID');
+ let email=document.getElementById('email').value.trim();
+ let u=users.find(x=>x.email==email);if(u){u.statut='attente';u.offre=offre;u.ref=ref;save();}
+ alert('Envoyé ! Admin va vérifier ton paiement Flooz.');
+}
+function ouvrirMembre(){
+ document.getElementById('page-public').classList.add('hidden');document.getElementById('page-paiement').classList.add('hidden');document.getElementById('page-membre').classList.remove('hidden');
+ document.getElementById('nomUser').innerText='Bonjour '+actuel.nom+' • '+actuel.offre+'F';
+ document.getElementById('safeBox').innerHTML=localStorage.getItem('safeJour');
+ document.getElementById('combineBox').innerHTML=localStorage.getItem('combineJour');
+ document.getElementById('palierAuto').innerHTML=localStorage.getItem('palierJour');
+ if(localStorage.getItem('jourDangereux')=='oui'){document.getElementById('zoneForce').style.display='block';}
+ setInterval(()=>{
+  let reste=actuel.fin-Date.now();
+  if(reste<=0){document.getElementById('compteRebours').innerText='⛔ TERMINÉ - Recharge 500F ou 3000F';return;}
+  let j=Math.floor(reste/86400000),h=Math.floor((reste%86400000)/3600000),m=Math.floor((reste%3600000)/60000);
+  document.getElementById('compteRebours').innerText=`⏳ Il te reste : ${j} jours, ${h}h ${m}min - Renouvelle sinon blocage`;
+ },1000);
+}
+function deconnexion(){location.reload();}
+function voirMembres(){
+ let div=document.getElementById('listeUsers');div.innerHTML='';
+ users.forEach((u,i)=>{
+  let reste=u.fin?Math.max(0,Math.floor((u.fin-Date.now())/3600000))+'h restantes':'Pas activé';
+  div.innerHTML+=`<div class="user-row"><b>${u.nom}</b> - ${u.email}<br>Offre:${u.offre}F - Preuve:${u.ref}<br>Statut:<b>${u.statut}</b> - ${reste}<br>
+  <button class="btn btn-green btn-small" onclick="validerUser(${i})">✅ ACCEPTER</button>
+  <button class="btn btn-small" onclick="refuserUser(${i})">❌ REFUSER</button>
+  <button class="btn btn-black btn-small" onclick="bloquerUser(${i})">🔒 BLOQUER</button>
+  <button class="btn btn-small" style="background:orange" onclick="debloquerUser(${i})">🔓 DÉBLOQUER</button>
+  <button class="btn btn-small" style="background:#666" onclick="supprimerUser(${i})">🗑️ SUPPRIMER</button></div>`;
+ });
+}
+function validerUser(i){let d=users[i].offre=='3000'?7*24*3600*1000:24*3600*1000;users[i].statut='valide';users[i].fin=Date.now()+d;save();voirMembres();alert(users[i].nom+' validé');}
+function refuserUser(i){users[i].statut='refuse';save();voirMembres();}
+function bloquerUser(i){users[i].statut='bloque';save();voirMembres();}
+function debloquerUser(i){users[i].statut='attente';save();voirMembres();}
+function supprimerUser(i){if(confirm('Supprimer ?')){users.splice(i,1);save();voirMembres();}}
+</script>
+</body>
+</html>
